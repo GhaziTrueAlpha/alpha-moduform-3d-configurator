@@ -90,5 +90,51 @@
     };
   }
 
-  return { CATALOG: CATALOG, DEFAULTS: DEFAULTS, sanitize: sanitize, priceConfig: priceConfig, checkFit: checkFit };
+  function encodeConfig(raw) {
+    var c = sanitize(raw);
+    var towerCode = c.tower === 'left' ? 'L' : c.tower === 'right' ? 'R' : 'N';
+    return ['MF', c.widthCm, c.depthCm, towerCode, c.shelves, c.finish, c.cableTray ? '1' : '0'].join('.');
+  }
+
+  function decodeConfig(code) {
+    if (typeof code !== 'string') return null;
+    var parts = code.trim().split('.');
+    if (parts.length !== 7 || parts[0] !== 'MF') return null;
+    var towers = { L: 'left', R: 'right', N: 'none' };
+    var tower = towers[parts[3]];
+    if (!tower) return null;
+    var width = Number(parts[1]);
+    var depth = Number(parts[2]);
+    var shelves = Number(parts[4]);
+    var tray = parts[6];
+    if (CATALOG.widthsCm.indexOf(width) === -1 || CATALOG.depthsCm.indexOf(depth) === -1) return null;
+    if (!Number.isInteger(shelves) || shelves < 0 || shelves > CATALOG.maxShelves) return null;
+    if (!Object.prototype.hasOwnProperty.call(CATALOG.finishes, parts[5])) return null;
+    if (tray !== '0' && tray !== '1') return null;
+    if (tower === 'none' && shelves !== 0) return null;
+    return { widthCm: width, depthCm: depth, tower: tower, shelves: shelves, finish: parts[5], cableTray: tray === '1' };
+  }
+
+  function parseHash(hash) {
+    var text = String(hash || '').replace(/^#/, '');
+    if (text.indexOf('cfg=') === 0) text = text.slice(4);
+    var code;
+    try {
+      code = decodeURIComponent(text.split('&')[0]);
+    } catch (e) {
+      return null;
+    }
+    return decodeConfig(code);
+  }
+
+  return {
+    CATALOG: CATALOG,
+    DEFAULTS: DEFAULTS,
+    sanitize: sanitize,
+    priceConfig: priceConfig,
+    checkFit: checkFit,
+    encodeConfig: encodeConfig,
+    decodeConfig: decodeConfig,
+    parseHash: parseHash
+  };
 });
