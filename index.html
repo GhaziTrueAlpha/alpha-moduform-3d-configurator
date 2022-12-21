@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ModuForm 3D Furniture Configurator</title>
+  <script src="https://cdn.jsdelivr.net/npm/playcanvas@2.4.0/build/playcanvas.min.js"></script>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; overflow: hidden; background: #0f172a; color: #e2e8f0; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+    #stage:focus-visible { box-shadow: inset 0 0 0 3px #fbbf24; }
+    .panel { position: fixed; z-index: 5; top: 16px; left: 16px; width: min(390px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: 18px; border-radius: 16px; background: rgba(15, 23, 42, 0.93); border: 1px solid #334155; box-shadow: 0 16px 44px rgba(0, 0, 0, 0.45); }
+    .eyebrow { margin: 0 0 4px; color: #fbbf24; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; }
+    h1 { margin: 0 0 12px; font-size: 1.35rem; line-height: 1.2; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+    label { display: grid; gap: 4px; font-size: 0.78rem; color: #a9b8cb; }
+    label.check { display: flex; align-items: center; gap: 6px; padding-top: 18px; }
+    select, input[type="number"] { width: 100%; min-height: 38px; padding: 6px 8px; border-radius: 9px; border: 1px solid #475569; background: #0b1324; color: #f1f5f9; font: inherit; }
+    select:focus-visible, input:focus-visible, button:focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+    .quote { padding: 12px; border-radius: 12px; background: #0b1324; border: 1px solid #334155; margin-bottom: 10px; }
+    .quote > div { display: flex; justify-content: space-between; align-items: baseline; }
+    #total { font-size: 1.6rem; color: #f8fafc; }
+    #breakdown { margin: 4px 0 8px; font-size: 0.8rem; color: #a9b8cb; }
+    .fit { margin: 0; font-weight: 700; font-size: 0.9rem; }
+    .fit.fits { color: #34d399; }
+    .fit.tight { color: #fbbf24; }
+    .fit.too_big { color: #f87171; }
+    #fitIssues { margin: 6px 0 0; padding-left: 18px; color: #fcd34d; font-size: 0.8rem; line-height: 1.4; }
+    .share { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+    #shareCode { flex: 1; padding: 8px; border-radius: 8px; background: #0b1324; border: 1px solid #334155; color: #93c5fd; font-size: 0.78rem; overflow-wrap: anywhere; }
+    button { min-height: 38px; padding: 6px 10px; border-radius: 9px; border: 1px solid #475569; background: #1e293b; color: #f8fafc; font: inherit; cursor: pointer; }
+    button:hover { background: #29384d; }
+    .hint { margin: 0; color: #94a3b8; font-size: 0.76rem; line-height: 1.45; }
+    .notice { position: fixed; z-index: 4; right: 16px; bottom: 16px; max-width: 380px; padding: 10px 14px; border-radius: 10px; background: #172554; border: 1px solid #3b82f6; color: #dbeafe; font-size: 0.84rem; }
+    .notice[hidden] { display: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    @media (max-width: 640px) { .panel { top: 8px; left: 8px; width: calc(100vw - 16px); max-height: 56vh; padding: 14px; } .grid { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <canvas id="stage" tabindex="0" aria-label="Interactive 3D preview of your configured desk. Drag or use arrow keys to orbit."></canvas>
+  <aside class="panel" aria-label="Desk configurator">
+    <p class="eyebrow">ModuForm</p>
+    <h1>Build your modular desk</h1>
+    <div class="grid">
+      <label>Width (cm) <select id="width"><option value="120">120 cm</option><option value="140">140 cm</option><option value="160" selected>160 cm</option><option value="180">180 cm</option></select></label>
+      <label>Depth (cm) <select id="depth"><option value="60">60 cm</option><option value="70" selected>70 cm</option><option value="80">80 cm</option></select></label>
+      <label>Drawer tower <select id="tower"><option value="left">Left</option><option value="right" selected>Right</option><option value="none">None</option></select></label>
+      <label>Shelf tiers <select id="shelves"><option value="0">0</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label>
+      <label>Finish <select id="finish"><option value="oak" selected>Natural oak</option><option value="white">Warm white</option><option value="walnut">Walnut</option><option value="graphite">Graphite</option></select></label>
+      <label class="check"><input id="tray" type="checkbox" checked> Cable tray</label>
+      <label>Wall width (cm) <input id="roomW" type="number" min="60" max="600" step="1" placeholder="e.g. 220"></label>
+      <label>Room depth (cm) <input id="roomD" type="number" min="60" max="600" step="1" placeholder="e.g. 170"></label>
+    </div>
+    <section class="quote" aria-live="polite" aria-label="Price and room fit summary">
+      <div><span>Total</span><strong id="total">$0.00</strong></div>
+      <p id="breakdown"></p>
+      <p id="fit" class="fit">Enter room size to check fit</p>
+      <ul id="fitIssues"></ul>
+    </section>
+    <div class="share">
+      <code id="shareCode">MF.160.70.R.2.oak.1</code>
+      <button id="copyBtn" type="button">Copy code</button>
+      <button id="resetBtn" type="button">Reset</button>
+    </div>
+    <p class="hint">Drag to orbit, scroll to zoom. Share links restore this desk from the URL hash; the colored floor outline shows your room footprint when both room sizes are entered.</p>
+    <p id="live" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+  </aside>
+  <div id="viewerNotice" class="notice">Loading 3D preview...</div>
+  <script src="src/desk-config.js"></script>
+  <script src="src/desk-scene.js"></script>
+  <script src="src/desk-main.js"></script>
+</body>
+</html>
