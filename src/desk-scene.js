@@ -70,7 +70,8 @@
     }
     var deskRoot = new pc.Entity('deskRoot');
     app.root.addChild(deskRoot);
-    var state = { yaw: 28, pitch: 16, distance: 3.25, target: { x: 0, y: 0.62, z: 0 }, dragging: false, lastX: 0, lastY: 0 };
+    var state = { yaw: 28, pitch: 16, distance: 3.25, target: { x: 0, y: 0.62, z: 0 }, dragging: false, lastX: 0, lastY: 0, widthM: 1.6 };
+    var currentConfig = null;
 
     function updateCamera() {
       var target = new pc.Vec3(state.target.x, state.target.y, state.target.z);
@@ -84,6 +85,43 @@
       camera.lookAt(target);
     }
     updateCamera();
+
+    function render(rawConfig) {
+      var api = window.DeskConfig;
+      var cfg = api ? api.sanitize(rawConfig) : Object.assign({ widthCm: 160, depthCm: 70, tower: 'right', shelves: 0, finish: 'oak', cableTray: false }, rawConfig || {});
+      currentConfig = cfg;
+      var finish = api && api.CATALOG ? api.CATALOG.finishes[cfg.finish] : { color: '#b58b5a', edge: '#7c5b39' };
+      deskRoot.destroy();
+      deskRoot = new pc.Entity('deskRoot');
+      app.root.addChild(deskRoot);
+      var W = cfg.widthCm / 100;
+      var D = cfg.depthCm / 100;
+      var body = finish.color;
+      var edge = finish.edge;
+      var metal = '#2f3744';
+      box(deskRoot, W, 0.035, D, 0, 0.74, 0, body, 0.45);
+      box(deskRoot, 0.045, 0.72, D - 0.04, -W / 2 + 0.03, 0.36, 0, edge, 0.35);
+      box(deskRoot, 0.045, 0.72, D - 0.04, W / 2 - 0.03, 0.36, 0, edge, 0.35);
+      box(deskRoot, W - 0.1, 0.045, 0.025, 0, 0.64, -D / 2 + 0.045, edge, 0.3);
+      box(deskRoot, 0.06, 0.025, D, -W / 2 + 0.03, 0.0125, 0, metal, 0.5);
+      box(deskRoot, 0.06, 0.025, D, W / 2 - 0.03, 0.0125, 0, metal, 0.5);
+      if (cfg.tower !== 'none') {
+        var side = cfg.tower === 'left' ? -1 : 1;
+        var tw = 0.36;
+        var tx = side * (W / 2 - 0.24);
+        var th = 0.58;
+        box(deskRoot, tw, th, D - 0.12, tx, 0.025 + th / 2, 0, edge, 0.4);
+        for (var di = 0; di < 3; di += 1) {
+          var dy = 0.13 + di * (th / 3);
+          box(deskRoot, tw - 0.035, th / 3 - 0.035, 0.02, tx, dy, (D - 0.12) / 2 + 0.012, body, 0.5);
+          box(deskRoot, 0.12, 0.016, 0.025, tx, dy + 0.02, (D - 0.12) / 2 + 0.028, metal, 0.6);
+        }
+      }
+      state.widthM = W;
+      state.distance = Math.max(2.7, Math.min(4.8, W * 1.9 + 0.3));
+      updateCamera();
+      return cfg;
+    }
 
     canvas.addEventListener('pointerdown', function (ev) {
       state.dragging = true;
@@ -114,9 +152,9 @@
     window.addEventListener('resize', function () { app.resizeCanvas(); });
 
     return {
-      render: function () {},
+      render: render,
       setRoom: function () {},
-      resetView: function () { state.yaw = 28; state.pitch = 16; state.distance = 3.25; updateCamera(); },
+      resetView: function () { state.yaw = 28; state.pitch = 16; state.distance = Math.max(2.7, Math.min(4.8, state.widthM * 1.9 + 0.3)); updateCamera(); },
       app: app
     };
   }
