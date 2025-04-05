@@ -71,7 +71,6 @@
     var deskRoot = new pc.Entity('deskRoot');
     app.root.addChild(deskRoot);
     var state = { yaw: 28, pitch: 16, distance: 3.25, target: { x: 0, y: 0.62, z: 0 }, dragging: false, lastX: 0, lastY: 0, widthM: 1.6 };
-    var currentConfig = null;
 
     function updateCamera() {
       var target = new pc.Vec3(state.target.x, state.target.y, state.target.z);
@@ -89,7 +88,6 @@
     function render(rawConfig) {
       var api = window.DeskConfig;
       var cfg = api ? api.sanitize(rawConfig) : Object.assign({ widthCm: 160, depthCm: 70, tower: 'right', shelves: 0, finish: 'oak', cableTray: false }, rawConfig || {});
-      currentConfig = cfg;
       var finish = api && api.CATALOG ? api.CATALOG.finishes[cfg.finish] : { color: '#b58b5a', edge: '#7c5b39' };
       deskRoot.destroy();
       deskRoot = new pc.Entity('deskRoot');
@@ -99,7 +97,9 @@
       var body = finish.color;
       var edge = finish.edge;
       var metal = '#2f3744';
-      box(deskRoot, W, 0.035, D, 0, 0.74, 0, body, 0.45);
+      var topY = 0.74;
+      var topT = 0.035;
+      box(deskRoot, W, topT, D, 0, topY, 0, body, 0.45);
       box(deskRoot, 0.045, 0.72, D - 0.04, -W / 2 + 0.03, 0.36, 0, edge, 0.35);
       box(deskRoot, 0.045, 0.72, D - 0.04, W / 2 - 0.03, 0.36, 0, edge, 0.35);
       box(deskRoot, W - 0.1, 0.045, 0.025, 0, 0.64, -D / 2 + 0.045, edge, 0.3);
@@ -116,7 +116,17 @@
           box(deskRoot, tw - 0.035, th / 3 - 0.035, 0.02, tx, dy, (D - 0.12) / 2 + 0.012, body, 0.5);
           box(deskRoot, 0.12, 0.016, 0.025, tx, dy + 0.02, (D - 0.12) / 2 + 0.028, metal, 0.6);
         }
+        var shelfBase = topY + topT / 2;
+        for (var s = 0; s < cfg.shelves; s += 1) {
+          var sy = shelfBase + 0.045 + s * 0.25;
+          box(deskRoot, tw, 0.028, D - 0.16, tx, sy, 0, body, 0.45);
+          box(deskRoot, 0.028, 0.25, 0.028, tx - tw / 2 + 0.03, sy - 0.11, -(D - 0.16) / 2 + 0.03, edge, 0.3);
+          box(deskRoot, 0.028, 0.25, 0.028, tx + tw / 2 - 0.03, sy - 0.11, -(D - 0.16) / 2 + 0.03, edge, 0.3);
+        }
       }
+      if (cfg.cableTray) box(deskRoot, W - 0.16, 0.06, 0.1, 0, topY - 0.05, -D / 2 + 0.1, metal, 0.55);
+      box(deskRoot, W, 0.012, 0.018, 0, 0.008, D / 2 + 0.22, '#fbbf24', 0.3);
+      box(deskRoot, 0.018, 0.012, D, W / 2 + 0.22, 0.008, 0, '#34d399', 0.3);
       state.widthM = W;
       state.distance = Math.max(2.7, Math.min(4.8, W * 1.9 + 0.3));
       updateCamera();
