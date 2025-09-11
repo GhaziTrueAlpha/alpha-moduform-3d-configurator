@@ -6,3 +6,6 @@
 ## v0.8.0 — 2025-04-16
 - record Wire ModuForm controls to live pricing, fit summary, share code, clipboard copy, and reset...
 
+## v0.10.0 — 2025-09-11
+- prepare Add URL-hash configuration restore, live room-fit updates, and screen-reader announcements...
+
