@@ -9,10 +9,17 @@
     shareCode: $('shareCode'), copyBtn: $('copyBtn'), resetBtn: $('resetBtn'), notice: $('viewerNotice'), canvas: $('stage'), live: $('live')
   };
   var viewer = null;
-  var config = api.sanitize({});
+  var config = api.sanitize(api.parseHash(window.location.hash) || {});
+  var announceTimer = null;
 
   function money(n) { return '$' + Number(n).toFixed(2); }
   function roomValue(el) { return el.value === '' ? null : Number(el.value); }
+  function announce(text) {
+    if (!els.live) return;
+    els.live.textContent = '';
+    window.clearTimeout(announceTimer);
+    announceTimer = window.setTimeout(function () { els.live.textContent = text; }, 120);
+  }
   function readControls() {
     return api.sanitize({
       widthCm: Number(els.width.value), depthCm: Number(els.depth.value), tower: els.tower.value,
@@ -28,7 +35,7 @@
     els.finish.value = cfg.finish;
     els.tray.checked = cfg.cableTray;
   }
-  function render(raw, syncHash) {
+  function render(raw, syncHash, announceChange) {
     config = api.sanitize(raw);
     writeControls(config);
     var priced = api.priceConfig(config);
@@ -49,6 +56,7 @@
       try { window.history.replaceState(null, '', '#' + code); } catch (e) { window.location.hash = code; }
     }
     if (viewer) viewer.render(config);
+    if (announceChange) announce(config.widthCm + ' by ' + config.depthCm + ' centimeter desk, total ' + money(priced.total) + '. ' + els.fit.textContent + '.');
   }
   function initViewer() {
     if (!els.canvas) return;
@@ -67,15 +75,16 @@
     }
   }
   [els.width, els.depth, els.tower, els.shelves, els.finish, els.tray].forEach(function (el) {
-    el.addEventListener('change', function () { render(readControls(), true); });
+    el.addEventListener('change', function () { render(readControls(), true, true); });
   });
   [els.roomW, els.roomD].forEach(function (el) {
-    el.addEventListener('input', function () { render(config, false); });
+    el.addEventListener('input', function () { render(config, false, true); });
   });
   els.copyBtn.addEventListener('click', function () {
     var code = api.encodeConfig(config);
     function done() {
       els.copyBtn.textContent = 'Copied!';
+      announce('Configuration code copied.');
       window.setTimeout(function () { els.copyBtn.textContent = 'Copy code'; }, 1500);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, function () { window.prompt('Copy configuration code', code); });
@@ -84,8 +93,12 @@
   els.resetBtn.addEventListener('click', function () {
     els.roomW.value = '';
     els.roomD.value = '';
-    render({}, true);
+    render({}, true, true);
+  });
+  window.addEventListener('hashchange', function () {
+    var parsed = api.parseHash(window.location.hash);
+    if (parsed) render(parsed, false, true);
   });
   initViewer();
-  render(config, false);
+  render(config, false, false);
 })();
