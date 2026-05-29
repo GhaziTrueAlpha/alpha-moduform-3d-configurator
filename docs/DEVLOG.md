@@ -9,3 +9,6 @@
 ## v0.10.0 — 2025-09-11
 - prepare Add URL-hash configuration restore, live room-fit updates, and screen-reader announcements...
 
+## v0.12.0 — 2026-05-29
+- expand Add room footprint outline with fit-colored PlayCanvas guides and auto-framing camera...
+
