@@ -14,6 +14,7 @@
 
   function money(n) { return '$' + Number(n).toFixed(2); }
   function roomValue(el) { return el.value === '' ? null : Number(el.value); }
+  function room() { return { widthCm: roomValue(els.roomW), depthCm: roomValue(els.roomD) }; }
   function announce(text) {
     if (!els.live) return;
     els.live.textContent = '';
@@ -39,7 +40,7 @@
     config = api.sanitize(raw);
     writeControls(config);
     var priced = api.priceConfig(config);
-    var fit = api.checkFit(config, { widthCm: roomValue(els.roomW), depthCm: roomValue(els.roomD) });
+    var fit = api.checkFit(config, room());
     els.total.textContent = money(priced.total);
     els.breakdown.textContent = 'Frame and top ' + money(priced.base + priced.tower + priced.shelves) + ' + finish ' + money(priced.finish) + ' + cable tray ' + money(priced.cableTray);
     els.fit.textContent = fit.status === 'fits' ? (fit.checked ? 'Fits with room to spare' : 'Enter room size to check fit') : fit.status === 'tight' ? 'Fits, but clearance is tight' : 'Too large for this space';
@@ -55,7 +56,10 @@
     if (syncHash) {
       try { window.history.replaceState(null, '', '#' + code); } catch (e) { window.location.hash = code; }
     }
-    if (viewer) viewer.render(config);
+    if (viewer) {
+      viewer.render(config);
+      viewer.setRoom(room(), fit);
+    }
     if (announceChange) announce(config.widthCm + ' by ' + config.depthCm + ' centimeter desk, total ' + money(priced.total) + '. ' + els.fit.textContent + '.');
   }
   function initViewer() {
@@ -68,7 +72,6 @@
       viewer = window.DeskScene.create(els.canvas);
       if (!viewer) throw new Error('no viewer');
       if (els.notice) els.notice.hidden = true;
-      viewer.render(config);
     } catch (e) {
       viewer = null;
       if (els.notice) els.notice.textContent = '3D preview could not start in this browser. Pricing and fit checks still work.';

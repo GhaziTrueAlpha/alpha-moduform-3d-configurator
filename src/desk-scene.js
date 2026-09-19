@@ -70,7 +70,18 @@
     }
     var deskRoot = new pc.Entity('deskRoot');
     app.root.addChild(deskRoot);
+    var roomRoot = new pc.Entity('roomRoot');
+    app.root.addChild(roomRoot);
     var state = { yaw: 28, pitch: 16, distance: 3.25, target: { x: 0, y: 0.62, z: 0 }, dragging: false, lastX: 0, lastY: 0, widthM: 1.6 };
+    var currentRoom = null;
+    var currentFit = null;
+
+    function fitCamera() {
+      var roomW = currentRoom && currentRoom.widthCm > 0 ? Math.min(4, currentRoom.widthCm / 100) : 0;
+      var roomD = currentRoom && currentRoom.depthCm > 0 ? Math.min(4, currentRoom.depthCm / 100) : 0;
+      state.distance = Math.max(2.7, Math.min(6.6, Math.max(state.widthM * 1.9 + 0.3, roomW * 1.45, roomD * 1.05 + 0.9)));
+      updateCamera();
+    }
 
     function updateCamera() {
       var target = new pc.Vec3(state.target.x, state.target.y, state.target.z);
@@ -84,6 +95,23 @@
       camera.lookAt(target);
     }
     updateCamera();
+
+    function applyRoom() {
+      roomRoot.destroy();
+      roomRoot = new pc.Entity('roomRoot');
+      app.root.addChild(roomRoot);
+      if (!currentRoom || currentRoom.widthCm <= 0 || currentRoom.depthCm <= 0) return;
+      var halfW = Math.min(4, currentRoom.widthCm / 100) / 2;
+      var halfD = Math.min(4, currentRoom.depthCm / 100) / 2;
+      var status = currentFit ? currentFit.status : 'fits';
+      var hex = status === 'too_big' ? '#f87171' : status === 'tight' ? '#fbbf24' : '#34d399';
+      var y = 0.015;
+      var t = 0.024;
+      box(roomRoot, halfW * 2, 0.009, t, 0, y, -halfD, hex, 0.35);
+      box(roomRoot, halfW * 2, 0.009, t, 0, y, halfD, hex, 0.35);
+      box(roomRoot, t, 0.009, halfD * 2, -halfW, y, 0, hex, 0.35);
+      box(roomRoot, t, 0.009, halfD * 2, halfW, y, 0, hex, 0.35);
+    }
 
     function render(rawConfig) {
       var api = window.DeskConfig;
@@ -128,8 +156,7 @@
       box(deskRoot, W, 0.012, 0.018, 0, 0.008, D / 2 + 0.22, '#fbbf24', 0.3);
       box(deskRoot, 0.018, 0.012, D, W / 2 + 0.22, 0.008, 0, '#34d399', 0.3);
       state.widthM = W;
-      state.distance = Math.max(2.7, Math.min(4.8, W * 1.9 + 0.3));
-      updateCamera();
+      fitCamera();
       return cfg;
     }
 
@@ -163,8 +190,17 @@
 
     return {
       render: render,
-      setRoom: function () {},
-      resetView: function () { state.yaw = 28; state.pitch = 16; state.distance = Math.max(2.7, Math.min(4.8, state.widthM * 1.9 + 0.3)); updateCamera(); },
+      setRoom: function (room, fit) {
+        var w = room && room.widthCm !== null && room.widthCm !== '' ? Number(room.widthCm) : NaN;
+        var d = room && room.depthCm !== null && room.depthCm !== '' ? Number(room.depthCm) : NaN;
+        var validW = Number.isFinite(w) && w > 0;
+        var validD = Number.isFinite(d) && d > 0;
+        currentRoom = validW || validD ? { widthCm: validW ? w : 0, depthCm: validD ? d : 0 } : null;
+        currentFit = fit || null;
+        applyRoom();
+        fitCamera();
+      },
+      resetView: function () { state.yaw = 28; state.pitch = 16; fitCamera(); },
       app: app
     };
   }
