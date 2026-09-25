@@ -4,15 +4,15 @@
 
 **Stack:** AR/VR - PlayCanvas
 
-**Status:** v0.12.0 development checkpoint (2026-05-29)
+**Status:** v0.14.0 development checkpoint (2026-09-25)
 
 ## Recent checkpoints
-- v0.7.0 (2025-04-05): Add shelf tiers, cable tray, furniture finish colors, and floor dimension bars to the 3D desk
-- v0.8.0 (2025-04-16): record Wire ModuForm controls to live pricing, fit summary, share code, clipboard copy, and reset...
 - v0.9.0 (2025-09-03): Wire ModuForm controls to live pricing, fit summary, share code, clipboard copy, and reset
 - v0.10.0 (2025-09-11): prepare Add URL-hash configuration restore, live room-fit updates, and screen-reader announcements...
 - v0.11.0 (2026-05-24): Add URL-hash configuration restore, live room-fit updates, and screen-reader announcements
 - v0.12.0 (2026-05-29): expand Add room footprint outline with fit-colored PlayCanvas guides and auto-framing camera...
+- v0.13.0 (2026-09-19): Add room footprint outline with fit-colored PlayCanvas guides and auto-framing camera
+- v0.14.0 (2026-09-25): refine Add ModuForm offline tests for pricing, room clearance, share codes, and hash parsing...
 
 ## Next milestone
-- v0.13.0: Add room footprint outline with fit-colored PlayCanvas guides and auto-framing camera
+- v0.15.0: Add ModuForm offline tests for pricing, room clearance, share codes, and hash parsing

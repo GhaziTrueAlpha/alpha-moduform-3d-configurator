@@ -12,3 +12,6 @@
 ## v0.12.0 — 2026-05-29
 - expand Add room footprint outline with fit-colored PlayCanvas guides and auto-framing camera...
 
+## v0.14.0 — 2026-09-25
+- refine Add ModuForm offline tests for pricing, room clearance, share codes, and hash parsing...
+
