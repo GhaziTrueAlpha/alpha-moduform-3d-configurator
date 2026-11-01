@@ -34,6 +34,8 @@ check('sanitizer rejects unknown options and clamps shelf counts', () => {
   assert.deepStrictEqual(cfg, { widthCm: 160, depthCm: 70, tower: 'right', shelves: 3, finish: 'oak', cableTray: true });
   assert.deepStrictEqual(api.sanitize({ cableTray: false, tower: 'none', shelves: 2 }).cableTray, false);
   assert.strictEqual(api.sanitize({ tower: 'none', shelves: 2 }).shelves, 0);
+  assert.strictEqual(api.sanitize(null).widthCm, 160);
+  assert.strictEqual(api.sanitize({ widthCm: '160', depthCm: '80', shelves: '2', cableTray: false }).depthCm, 80);
 });
 
 check('share codes round-trip and reject corrupt payloads', () => {
@@ -44,10 +46,12 @@ check('share codes round-trip and reject corrupt payloads', () => {
   assert.strictEqual(api.decodeConfig('MF.999.80.L.3.walnut.0'), null);
   assert.strictEqual(api.decodeConfig('MF.180.80.X.3.walnut.0'), null);
   assert.strictEqual(api.decodeConfig('MF.180.80.L.9.walnut.0'), null);
+  assert.strictEqual(api.decodeConfig('MF.180.80.L.1.5.walnut.0'), null);
   assert.strictEqual(api.decodeConfig('MF.180.80.N.2.walnut.0'), null);
   assert.strictEqual(api.decodeConfig('MF.180.80.L.1.walnut.2'), null);
   assert.strictEqual(api.decodeConfig('MF.180.80.L.1.walnut.1.extra'), null);
   assert.strictEqual(api.decodeConfig(null), null);
+  assert.strictEqual(api.decodeConfig('  MF.120.60.N.0.oak.0  ').tower, 'none');
 });
 
 check('URL hash parser accepts raw and cfg-prefixed codes and rejects malformed escapes', () => {
@@ -55,28 +59,38 @@ check('URL hash parser accepts raw and cfg-prefixed codes and rejects malformed 
   assert.deepStrictEqual(api.parseHash('#cfg=MF.140.70.R.1.white.1&utm=x'), { widthCm: 140, depthCm: 70, tower: 'right', shelves: 1, finish: 'white', cableTray: true });
   assert.strictEqual(api.parseHash('#cfg=%E0%A4%A'), null);
   assert.strictEqual(api.parseHash('#MF.140.70.R.1.nope.1'), null);
+  assert.deepStrictEqual(api.parseHash('#MF.140.70.R.1.white.1&extra=1'), { widthCm: 140, depthCm: 70, tower: 'right', shelves: 1, finish: 'white', cableTray: true });
   assert.strictEqual(api.parseHash(''), null);
+  assert.strictEqual(api.parseHash(undefined), null);
 });
 
-check('room fit distinguishes comfortable, tight, and too-large cases', () => {
+check('room fit distinguishes comfortable, tight, too-large, fractional, and empty cases', () => {
   const cfg = { widthCm: 160, depthCm: 70 };
   const spare = api.checkFit(cfg, { widthCm: 200, depthCm: 160 });
   assert.strictEqual(spare.status, 'fits');
   assert.strictEqual(spare.widthClearanceCm, 40);
   assert.strictEqual(spare.depthClearanceCm, 90);
   assert.deepStrictEqual(spare.issues, []);
-  const tight = api.checkFit(cfg, { widthCm: 163, depthCm: 100 });
+  const tight = api.checkFit(cfg, { widthCm: 164, depthCm: 100 });
   assert.strictEqual(tight.status, 'tight');
-  assert.strictEqual(tight.fits, true);
+  assert.strictEqual(tight.widthClearanceCm, 4);
   assert.ok(tight.issues.some((i) => i.includes('side clearance')));
   assert.ok(tight.issues.some((i) => i.includes('chair behind the desk')));
+  const widthTight = api.checkFit(cfg, { widthCm: 163, depthCm: 300 });
+  assert.strictEqual(widthTight.status, 'tight');
+  assert.ok(widthTight.issues.some((i) => i.includes('side clearance')));
   const big = api.checkFit(cfg, { widthCm: 150, depthCm: 150 });
   assert.strictEqual(big.status, 'too_big');
   assert.strictEqual(big.fits, false);
   assert.strictEqual(big.widthClearanceCm, -10);
+  const depthBig = api.checkFit(cfg, { widthCm: 300, depthCm: 60 });
+  assert.strictEqual(depthBig.status, 'too_big');
+  assert.strictEqual(depthBig.depthClearanceCm, -10);
   const unchecked = api.checkFit(cfg, {});
   assert.strictEqual(unchecked.checked, false);
   assert.strictEqual(unchecked.status, 'fits');
+  assert.strictEqual(api.checkFit(cfg, { widthCm: 0, depthCm: 'abc' }).checked, false);
+  assert.strictEqual(api.checkFit(cfg, null).widthClearanceCm, null);
 });
 
 console.log('ModuForm checks: ' + passed + ' passed');

@@ -9,11 +9,13 @@
     app.setCanvasResolution(pc.RESOLUTION_AUTO);
     if (app.graphicsDevice) app.graphicsDevice.maxPixelRatio = Math.min(window.devicePixelRatio || 1, 2);
     app.start();
+    if (!app.root) return null;
 
     function color(hex) {
       var h = String(hex || '#888888').replace('#', '');
       if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
       var n = parseInt(h, 16);
+      if (!Number.isFinite(n)) n = 0x888888;
       return new pc.Color(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
     }
 

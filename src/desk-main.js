@@ -13,7 +13,11 @@
   var announceTimer = null;
 
   function money(n) { return '$' + Number(n).toFixed(2); }
-  function roomValue(el) { return el.value === '' ? null : Number(el.value); }
+  function roomValue(el) {
+    if (!el || el.value === null || String(el.value).trim() === '') return null;
+    var n = Number(el.value);
+    return Number.isFinite(n) && n > 0 ? Math.min(600, n) : null;
+  }
   function room() { return { widthCm: roomValue(els.roomW), depthCm: roomValue(els.roomD) }; }
   function announce(text) {
     if (!els.live) return;
@@ -65,7 +69,7 @@
   function initViewer() {
     if (!els.canvas) return;
     if (!window.pc || !window.DeskScene) {
-      if (els.notice) els.notice.textContent = '3D preview unavailable (PlayCanvas did not load). Pricing and fit checks still work.';
+      if (els.notice) { els.notice.hidden = false; els.notice.textContent = '3D preview unavailable (PlayCanvas did not load). Pricing and fit checks still work.'; }
       return;
     }
     try {
@@ -74,8 +78,25 @@
       if (els.notice) els.notice.hidden = true;
     } catch (e) {
       viewer = null;
-      if (els.notice) els.notice.textContent = '3D preview could not start in this browser. Pricing and fit checks still work.';
+      if (els.notice) { els.notice.hidden = false; els.notice.textContent = '3D preview could not start in this browser. Pricing and fit checks still work.'; }
     }
+  }
+  function copyCode(code) {
+    function done() {
+      els.copyBtn.textContent = 'Copied!';
+      announce('Configuration code copied.');
+      window.setTimeout(function () { els.copyBtn.textContent = 'Copy code'; }, 1500);
+    }
+    function fallback() {
+      try { window.prompt('Copy configuration code', code); } catch (e) { /* ignore */ }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done, fallback);
+        return;
+      }
+    } catch (e) { /* fall through */ }
+    fallback();
   }
   [els.width, els.depth, els.tower, els.shelves, els.finish, els.tray].forEach(function (el) {
     el.addEventListener('change', function () { render(readControls(), true, true); });
@@ -83,16 +104,7 @@
   [els.roomW, els.roomD].forEach(function (el) {
     el.addEventListener('input', function () { render(config, false, true); });
   });
-  els.copyBtn.addEventListener('click', function () {
-    var code = api.encodeConfig(config);
-    function done() {
-      els.copyBtn.textContent = 'Copied!';
-      announce('Configuration code copied.');
-      window.setTimeout(function () { els.copyBtn.textContent = 'Copy code'; }, 1500);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, function () { window.prompt('Copy configuration code', code); });
-    else window.prompt('Copy configuration code', code);
-  });
+  els.copyBtn.addEventListener('click', function () { copyCode(api.encodeConfig(config)); });
   els.resetBtn.addEventListener('click', function () {
     els.roomW.value = '';
     els.roomD.value = '';
