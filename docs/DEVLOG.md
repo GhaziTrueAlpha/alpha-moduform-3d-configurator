@@ -15,3 +15,6 @@
 ## v0.14.0 — 2026-09-25
 - refine Add ModuForm offline tests for pricing, room clearance, share codes, and hash parsing...
 
+## v0.17.0 — 2026-11-03
+- tighten Release ModuForm with keyboard orbit controls, final page metadata, and markup contract tests...
+

@@ -4,15 +4,15 @@
 
 **Stack:** AR/VR - PlayCanvas
 
-**Status:** v0.14.0 development checkpoint (2026-09-25)
+**Status:** v0.17.0 development checkpoint (2026-11-03)
 
 ## Recent checkpoints
-- v0.9.0 (2025-09-03): Wire ModuForm controls to live pricing, fit summary, share code, clipboard copy, and reset
-- v0.10.0 (2025-09-11): prepare Add URL-hash configuration restore, live room-fit updates, and screen-reader announcements...
-- v0.11.0 (2026-05-24): Add URL-hash configuration restore, live room-fit updates, and screen-reader announcements
 - v0.12.0 (2026-05-29): expand Add room footprint outline with fit-colored PlayCanvas guides and auto-framing camera...
 - v0.13.0 (2026-09-19): Add room footprint outline with fit-colored PlayCanvas guides and auto-framing camera
 - v0.14.0 (2026-09-25): refine Add ModuForm offline tests for pricing, room clearance, share codes, and hash parsing...
+- v0.15.0 (2026-10-09): Add ModuForm offline tests for pricing, room clearance, share codes, and hash parsing
+- v0.16.0 (2026-11-01): Harden ModuForm scene guards, room-input clamping, clipboard fallback, and config edge tests
+- v0.17.0 (2026-11-03): tighten Release ModuForm with keyboard orbit controls, final page metadata, and markup contract tests...
 
 ## Next milestone
-- v0.15.0: Add ModuForm offline tests for pricing, room clearance, share codes, and hash parsing
+- v1.0.0: Release ModuForm with keyboard orbit controls, final page metadata, and markup contract tests
