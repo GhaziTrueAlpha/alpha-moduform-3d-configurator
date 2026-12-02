@@ -188,6 +188,22 @@
       state.distance = Math.max(2.0, Math.min(7.5, state.distance + ev.deltaY * 0.0015));
       updateCamera();
     }, { passive: false });
+    canvas.addEventListener('keydown', function (ev) {
+      var key = ev.key;
+      var handled = true;
+      if (key === 'ArrowLeft') state.yaw = Math.max(-65, state.yaw - 6);
+      else if (key === 'ArrowRight') state.yaw = Math.min(65, state.yaw + 6);
+      else if (key === 'ArrowUp') state.pitch = Math.min(52, state.pitch + 4);
+      else if (key === 'ArrowDown') state.pitch = Math.max(4, state.pitch - 4);
+      else if (key === '+' || key === '=') state.distance = Math.max(2.0, state.distance - 0.25);
+      else if (key === '-') state.distance = Math.min(7.5, state.distance + 0.25);
+      else if (key === '0') { state.yaw = 28; state.pitch = 16; fitCamera(); handled = true; }
+      else handled = false;
+      if (handled) {
+        ev.preventDefault();
+        updateCamera();
+      }
+    });
     window.addEventListener('resize', function () { app.resizeCanvas(); });
 
     return {

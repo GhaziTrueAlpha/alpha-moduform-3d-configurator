@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ModuForm is a PlayCanvas 3D modular desk configurator with live pricing, room clearance checks, share codes, and keyboard-friendly orbit controls.">
   <title>ModuForm 3D Furniture Configurator</title>
   <script src="https://cdn.jsdelivr.net/npm/playcanvas@2.4.0/build/playcanvas.min.js"></script>
   <style>
     :root { color-scheme: dark; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
     * { box-sizing: border-box; }
     body { margin: 0; overflow: hidden; background: #0f172a; color: #e2e8f0; }
-    #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
     #stage:focus-visible { box-shadow: inset 0 0 0 3px #fbbf24; }
     .panel { position: fixed; z-index: 5; top: 16px; left: 16px; width: min(390px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: 18px; border-radius: 16px; background: rgba(15, 23, 42, 0.93); border: 1px solid #334155; box-shadow: 0 16px 44px rgba(0, 0, 0, 0.45); }
     .eyebrow { margin: 0 0 4px; color: #fbbf24; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; }
@@ -40,7 +41,7 @@
   </style>
 </head>
 <body>
-  <canvas id="stage" tabindex="0" aria-label="Interactive 3D preview of your configured desk. Drag or use arrow keys to orbit."></canvas>
+  <canvas id="stage" tabindex="0" aria-label="Interactive 3D preview of your configured desk. Drag to orbit, scroll to zoom, or use arrow keys, plus, minus, and 0 to reset."></canvas>
   <aside class="panel" aria-label="Desk configurator">
     <p class="eyebrow">ModuForm</p>
     <h1>Build your modular desk</h1>
@@ -65,7 +66,7 @@
       <button id="copyBtn" type="button">Copy code</button>
       <button id="resetBtn" type="button">Reset</button>
     </div>
-    <p class="hint">Drag to orbit, scroll to zoom. Share links restore this desk from the URL hash; the colored floor outline shows your room footprint when both room sizes are entered.</p>
+    <p class="hint">Drag to orbit, scroll to zoom, or focus the 3D view and use arrow keys, plus/minus, and 0 to reset. Share links restore this desk from the URL hash; the floor outline shows your room footprint in green, amber, or red.</p>
     <p id="live" class="sr-only" aria-live="polite" aria-atomic="true"></p>
   </aside>
   <div id="viewerNotice" class="notice">Loading 3D preview...</div>

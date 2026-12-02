@@ -1,6 +1,8 @@
 'use strict';
 
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const api = require('../src/desk-config.js');
 let passed = 0;
 
@@ -91,6 +93,27 @@ check('room fit distinguishes comfortable, tight, too-large, fractional, and emp
   assert.strictEqual(unchecked.status, 'fits');
   assert.strictEqual(api.checkFit(cfg, { widthCm: 0, depthCm: 'abc' }).checked, false);
   assert.strictEqual(api.checkFit(cfg, null).widthClearanceCm, null);
+});
+
+check('release page and scripts expose PlayCanvas, room guides, and keyboard orbit hooks', () => {
+  const root = path.join(__dirname, '..');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const scene = fs.readFileSync(path.join(root, 'src', 'desk-scene.js'), 'utf8');
+  const main = fs.readFileSync(path.join(root, 'src', 'desk-main.js'), 'utf8');
+  for (const id of ['stage', 'width', 'depth', 'tower', 'shelves', 'finish', 'tray', 'roomW', 'roomD', 'total', 'breakdown', 'fit', 'fitIssues', 'shareCode', 'copyBtn', 'resetBtn', 'viewerNotice', 'live']) {
+    assert.ok(html.includes('id="' + id + '"'), 'missing #' + id);
+  }
+  assert.ok(html.includes('playcanvas@2.4.0/build/playcanvas.min.js'));
+  assert.ok(html.includes('name="description"'));
+  assert.ok(html.includes('lang="en"'));
+  assert.ok(/<canvas[^>]+tabindex="0"/.test(html));
+  assert.ok(scene.includes('pc.Application'));
+  assert.ok(scene.includes('setRoom'));
+  assert.ok(scene.includes("addEventListener('keydown'"));
+  assert.ok(main.includes('viewer.setRoom'));
+  assert.ok(main.includes('parseHash'));
+  assert.ok(main.includes("hashchange"));
+  assert.ok(!scene.includes('TODO'));
 });
 
 console.log('ModuForm checks: ' + passed + ' passed');
